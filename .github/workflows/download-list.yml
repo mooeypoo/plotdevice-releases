@@ -1,0 +1,59 @@
+name: Download list
+
+# The website's download page lists every published release (Plot Device, Milestones 26 and 29). When a
+# release is published, edited, unpublished or deleted, this rewrites releases.json in this repository
+# and asks Netlify to rebuild plotdevice.app, which reads that file. GitHub's list of releases is asked
+# once per change, never at every website build.
+#
+# Needs one secret: NETLIFY_BUILD_HOOK, the build hook's address from Netlify. "Run workflow" does the
+# same by hand, and always rebuilds the site.
+on:
+  release:
+    types: [published, edited, unpublished, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-list
+  cancel-in-progress: false
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: List the published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/download-list.mjs releases.json
+      - name: Commit the list, if it changed
+        id: list
+        run: |
+          if git ls-files --error-unmatch releases.json >/dev/null 2>&1 && git diff --quiet -- releases.json; then
+            echo "The download list already has every published release."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            newest="$(node -p "require('./releases.json').releases[0]?.version ?? 'none'")"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add releases.json
+            git commit -m "The download list (newest: ${newest})"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # The commit is passed along, so the build reads exactly this list rather than a cached copy.
+      - name: Rebuild the website
+        if: steps.list.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+          SHA: ${{ steps.list.outputs.sha }}
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' -d "{\"sha\":\"${SHA}\"}" "$HOOK"
