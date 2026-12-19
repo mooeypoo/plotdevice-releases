@@ -1,3 +1,26 @@
 {
-  "releases": []
+  "releases": [
+    {
+      "version": "0.4.0",
+      "date": "2026-12-19",
+      "notes": "https://github.com/mooeypoo/plotdevice-releases/releases/tag/v0.4.0",
+      "files": {
+        "windows": {
+          "name": "plotdevice-0.4.0-setup.exe",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.4.0/plotdevice-0.4.0-setup.exe",
+          "size": 123832786
+        },
+        "appimage": {
+          "name": "plotdevice-0.4.0.AppImage",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.4.0/plotdevice-0.4.0.AppImage",
+          "size": 128498663
+        },
+        "deb": {
+          "name": "plotdevice_0.4.0_amd64.deb",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.4.0/plotdevice_0.4.0_amd64.deb",
+          "size": 103715352
+        }
+      }
+    }
+  ]
 }
