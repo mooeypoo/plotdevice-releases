@@ -1,6 +1,33 @@
 {
   "releases": [
     {
+      "version": "0.5.0",
+      "date": "2026-12-21",
+      "notes": "https://github.com/mooeypoo/plotdevice-releases/releases/tag/v0.5.0",
+      "files": {
+        "windows": {
+          "name": "plotdevice-0.5.0-setup.exe",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.5.0/plotdevice-0.5.0-setup.exe",
+          "size": 122923414
+        },
+        "appimage": {
+          "name": "plotdevice-0.5.0.AppImage",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.5.0/plotdevice-0.5.0.AppImage",
+          "size": 128510762
+        },
+        "deb": {
+          "name": "plotdevice_0.5.0_amd64.deb",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.5.0/plotdevice_0.5.0_amd64.deb",
+          "size": 104263892
+        },
+        "mac": {
+          "name": "plotdevice-0.5.0-universal.dmg",
+          "url": "https://github.com/mooeypoo/plotdevice-releases/releases/download/v0.5.0/plotdevice-0.5.0-universal.dmg",
+          "size": 225778822
+        }
+      }
+    },
+    {
       "version": "0.4.0",
       "date": "2026-12-19",
       "notes": "https://github.com/mooeypoo/plotdevice-releases/releases/tag/v0.4.0",
