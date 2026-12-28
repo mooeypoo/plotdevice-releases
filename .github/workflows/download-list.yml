@@ -7,6 +7,11 @@ name: Download list
 #
 # Needs one secret: NETLIFY_BUILD_HOOK, the build hook's address from Netlify. "Run workflow" does the
 # same by hand, and always rebuilds the site.
+#
+# The website shows the newest published release (2026-12-28). When a release is published, the website's
+# repository (the SITE_REPOSITORY variable) is asked to move the site to that release, and rebuilds it
+# itself, with this list. That needs a second secret, SITE_TOKEN: a token that may start workflows there.
+# Without the variable, the site is only rebuilt, as before.
 on:
   release:
     types: [published, edited, unpublished, deleted]
@@ -49,9 +54,22 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # A newly published release: the website moves to it, and rebuilds with this list.
+      - name: Move the website to this release
+        id: site
+        if: github.event_name == 'release' && github.event.action == 'published' && vars.SITE_REPOSITORY != ''
+        env:
+          GH_TOKEN: ${{ secrets.SITE_TOKEN }}
+          REPOSITORY: ${{ vars.SITE_REPOSITORY }}
+          TAG: ${{ github.event.release.tag_name }}
+          SHA: ${{ steps.list.outputs.sha }}
+        run: |
+          gh api "repos/${REPOSITORY}/dispatches" -f event_type=release-published \
+            -f "client_payload[tag]=${TAG}" -f "client_payload[list]=${SHA}"
+          echo "sent=true" >> "$GITHUB_OUTPUT"
       # The commit is passed along, so the build reads exactly this list rather than a cached copy.
       - name: Rebuild the website
-        if: steps.list.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.site.outputs.sent != 'true' && (steps.list.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         env:
           HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
           SHA: ${{ steps.list.outputs.sha }}
